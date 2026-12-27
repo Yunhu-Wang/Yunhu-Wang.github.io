@@ -821,6 +821,34 @@ svg { display: block; }
   color: var(--muted);
 }
 
+.pub-citations {
+  margin: 0.42rem 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+.pub-citations-num {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.pub-citations-src {
+  opacity: 0.8;
+}
+.pub-citations--na {
+  opacity: 0.72;
+}
+.citation-note {
+  margin: 1.6rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+
 /* Empty state */
 .pub-empty {
   padding: 4rem 1rem 4.4rem;
