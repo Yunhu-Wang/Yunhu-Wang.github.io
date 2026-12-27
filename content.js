@@ -16,25 +16,24 @@ const SITE = {
   /* ---------- 1. 基本信息 ---------- */
   profile: {
     name: "Yunhu Wang",
-    role: "Professor of Mathematics · Supervisor of Master's and Doctoral Students",
+    role: "Professor · Supervisor of Master's and Doctoral Students",
     department: "College of Science, Shanghai Maritime University",
     location: "Shanghai, China",
     email: "yhwang_smu@shmtu.edu.cn",
     // 首页大标题下方的一句话简介
-    tagline: "I work in soliton theory and integrable systems, studying exact solutions, integrability structures, and nonlinear wave dynamics through symbolic computation.",
+    tagline: "I work in soliton theory and integrable systems, studying exact solutions, integrability structures, and nonlinear wave dynamics.",
     lastUpdated: "December 2026"
   },
 
   /* ---------- 2. 研究介绍 ---------- */
   researchIntro: [
-    "My research sits at the intersection of nonlinear mathematical physics, integrable systems, and symbolic computation. I am interested in how nonlinear evolution equations—the mathematics behind waves in fluids and other continuous media—can be solved exactly, and in what those solutions reveal about wave interactions.",
-    "This work spans Bell-polynomial and bilinear methods, Bäcklund transformations, symmetry analysis, and computer-algebra tools. More recent projects extend these themes to time-fractional equations and physics-informed neural networks for strongly nonlinear waves."
+    "My research sits at the intersection of nonlinear mathematical physics and integrable systems. I am interested in how nonlinear evolution equations—the mathematics behind waves in fluids and other continuous media—can be solved exactly, and in what those solutions reveal about wave interactions."
   ],
 
   researchKeywords: [
     "Soliton theory",
     "Integrable systems",
-    "Symbolic computation",
+    "Exact solutions",
     "Nonlinear waves",
     "Fractional PDEs",
     "Physics-informed modeling"
@@ -43,8 +42,8 @@ const SITE = {
   /* ---------- 3. 研究方向（4 个主题） ---------- */
   researchThemes: [
     {
-      title: "Integrability & symbolic computation",
-      description: "Testing and exploiting integrability through Bell polynomials, bilinear forms, Lax pairs, conservation laws, and computer-algebra packages such as PDEBellII."
+      title: "Integrability structures",
+      description: "Testing and exploiting integrability through bilinear forms, Lax pairs, conservation laws, and symmetry analysis."
     },
     {
       title: "Exact solutions & Bäcklund transformations",
