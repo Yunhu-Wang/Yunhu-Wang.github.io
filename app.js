@@ -180,8 +180,7 @@
     const total = publications.length;
     const journalCount = new Set(publications.map((p) => p.journal).filter(Boolean)).size;
     const minYear = years.length ? Math.min.apply(null, years) : null;
-    const maxYear = years.length ? Math.max.apply(null, years) : null;
-    const span = minYear != null ? minYear + "–" + maxYear : "";
+    const span = minYear != null ? minYear + "–Present" : "";
 
     const set = (id, text) => {
       const el = document.getElementById(id);
@@ -191,7 +190,7 @@
     set("stat-journals", journalCount);
     set("stat-cited", citedCount);
     set("stat-span", span);
-    set("pub-span-title", span ? span + "." : "");
+    set("pub-span-title", span);
     set("count-all", total);
     set("count-cited", citedCount);
     set("count-chinese", chineseCount);
