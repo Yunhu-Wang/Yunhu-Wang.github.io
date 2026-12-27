@@ -198,7 +198,7 @@ const SITE = {
       journal: "Mathematica Applicata",
       details: "37(4), 1103–1113",
       url: "https://d.wanfangdata.com.cn/periodical/yingysx202404021",
-      tags: []
+      tags: ["In Chinese"]
     },
     {
       year: 2024,
