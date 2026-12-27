@@ -361,7 +361,7 @@ const SITE = {
       journal: "Nonlinear Dynamics",
       details: "92(2), 487–497",
       doi: "10.1007/s11071-018-4070-z",
-      tags: ["ESI Highly Cited"]
+      tags: []
     },
     {
       year: 2018,
@@ -370,7 +370,7 @@ const SITE = {
       journal: "Computers & Mathematics with Applications",
       details: "75(8), 2625–2628",
       doi: "10.1016/j.camwa.2017.12.032",
-      tags: ["ESI Highly Cited"]
+      tags: []
     },
 
     // ==================== 2017 ====================
