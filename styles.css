@@ -291,10 +291,6 @@ svg { display: block; }
   letter-spacing: -0.045em;
   line-height: 0.94;
 }
-.hero-name::after {
-  content: ".";
-  color: var(--accent);
-}
 
 .hero-role {
   margin: 0 0 1.45rem;
