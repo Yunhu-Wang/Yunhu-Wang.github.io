@@ -52,6 +52,23 @@
   const researchKeywords = Array.isArray(SITE_DATA.researchKeywords) ? SITE_DATA.researchKeywords : [];
 
   /* ---------------------------------------------------------------------
+     Citation counts (OpenAlex, refreshed live on page load; snapshot fallback)
+     --------------------------------------------------------------------- */
+  const CITATION_CACHE_KEY = "yw-citation-counts-v1";
+  const CITATION_CACHE_TTL = 6 * 60 * 60 * 1000; // 6 hours
+  let citationCounts = {};
+  let citationUpdated = "";
+  let citationReady = false;
+
+  function doiKey(value) {
+    return String(value || "")
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\/(dx\.)?doi\.org\//i, "")
+      .replace(/^doi:\s*/i, "");
+  }
+
+  /* ---------------------------------------------------------------------
      Helpers
      --------------------------------------------------------------------- */
   function paperUrl(paper) {
@@ -222,6 +239,29 @@
       .join("<strong>" + esc(name) + "</strong>");
   }
 
+  function renderCitations(paper) {
+    const key = doiKey(paper.doi);
+    const raw = key && Object.prototype.hasOwnProperty.call(citationCounts, key)
+      ? citationCounts[key]
+      : null;
+    const count = raw != null && Number.isFinite(Number(raw)) ? Number(raw) : null;
+
+    if (count != null) {
+      return (
+        '<p class="pub-citations" title="Citation count from OpenAlex">' +
+          '<span class="pub-citations-label">Citations</span> ' +
+          '<strong class="pub-citations-num">' + esc(count) + "</strong>" +
+          '<span class="pub-citations-src"> · OpenAlex</span>' +
+        "</p>"
+      );
+    }
+    return (
+      '<p class="pub-citations pub-citations--na" title="No DOI or open citation record available">' +
+        '<span class="pub-citations-label">Citations</span> n/a' +
+      "</p>"
+    );
+  }
+
   function renderPaper(paper, index) {
     const url = paperUrl(paper);
     const title = String(paper.title || "Untitled");
@@ -256,12 +296,15 @@
         "</p>"
       : "";
 
+    const citationsHtml = citationReady ? renderCitations(paper) : "";
+
     return (
       '<article class="pub" id="' + esc(id) + '" aria-labelledby="' + esc(titleId) + '">' +
         '<div class="pub-main">' +
           '<h3 class="pub-title" id="' + esc(titleId) + '">' + titleHtml + "</h3>" +
           authors +
           venue +
+          citationsHtml +
         "</div>" +
         '<div class="pub-side">' +
           linkHtml +
@@ -601,6 +644,115 @@
   }
 
   /* ---------------------------------------------------------------------
+     Citation loading (live OpenAlex API -> local cache -> daily snapshot)
+     --------------------------------------------------------------------- */
+  function updateCitationNote() {
+    const note = $("#citation-note");
+    if (!note) return;
+    note.textContent =
+      "Citation counts from OpenAlex · refreshed automatically on page load" +
+      (citationUpdated ? " · " + citationUpdated : "") +
+      ". Papers without a DOI have no open citation record.";
+  }
+
+  function applyCitationMap(map, updated) {
+    if (!map || typeof map !== "object") return;
+    const next = {};
+    Object.keys(map).forEach(function (key) {
+      const value = Number(map[key]);
+      if (Number.isFinite(value) && value >= 0) next[doiKey(key)] = value;
+    });
+    citationCounts = next;
+    citationUpdated = updated || "";
+    citationReady = true;
+    renderPublications();
+    updateCitationNote();
+  }
+
+  function readCitationCache() {
+    try {
+      const raw = window.localStorage.getItem(CITATION_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.byDoi || !Number.isFinite(parsed.savedAt)) return null;
+      if (Date.now() - parsed.savedAt > CITATION_CACHE_TTL) return null;
+      return parsed;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function writeCitationCache(byDoi) {
+    try {
+      window.localStorage.setItem(
+        CITATION_CACHE_KEY,
+        JSON.stringify({ byDoi: byDoi, savedAt: Date.now() })
+      );
+    } catch (error) {
+      /* local storage is optional */
+    }
+  }
+
+  function fetchOpenAlexCitations() {
+    const dois = Array.from(
+      new Set(publications.map(function (paper) { return doiKey(paper.doi); }).filter(Boolean))
+    );
+    if (!dois.length) return Promise.resolve(null);
+
+    const chunks = [];
+    for (let i = 0; i < dois.length; i += 50) chunks.push(dois.slice(i, i + 50));
+
+    return Promise.all(
+      chunks.map(function (chunk) {
+        const filter = "doi:" + chunk.map(function (d) { return "https://doi.org/" + d; }).join("|");
+        const url = "https://api.openalex.org/works?" +
+          new URLSearchParams({ filter: filter, "per-page": "100", select: "doi,cited_by_count" });
+        return fetch(url, { headers: { Accept: "application/json" } }).then(function (response) {
+          if (!response.ok) throw new Error("OpenAlex HTTP " + response.status);
+          return response.json();
+        });
+      })
+    ).then(function (pages) {
+      const map = {};
+      pages.forEach(function (page) {
+        (page.results || []).forEach(function (work) {
+          const key = doiKey(work.doi);
+          if (key && Number.isFinite(work.cited_by_count)) map[key] = work.cited_by_count;
+        });
+      });
+      return map;
+    });
+  }
+
+  function loadCitations() {
+    const cached = readCitationCache();
+    if (cached) applyCitationMap(cached.byDoi, "");
+
+    return fetchOpenAlexCitations()
+      .then(function (map) {
+        if (map && Object.keys(map).length) {
+          applyCitationMap(map, new Date().toISOString().slice(0, 10));
+          writeCitationCache(map);
+        }
+      })
+      .catch(function () {
+        if (citationReady) return; // cached counts stay visible
+        // Fallback to the daily generated snapshot committed in the repository.
+        return fetch("citations.json", { cache: "no-store" })
+          .then(function (response) {
+            if (!response.ok) throw new Error("snapshot unavailable");
+            return response.json();
+          })
+          .then(function (data) {
+            applyCitationMap(data.byDoi, data.updated || "");
+          })
+          .catch(function () {
+            /* keep the page usable without citation numbers */
+          });
+      });
+  }
+
+  /* ---------------------------------------------------------------------
      Init
      --------------------------------------------------------------------- */
   renderProfile();
@@ -611,4 +763,5 @@
   bindScrollSpy();
   bindReveal();
   bindCopyEmail();
+  loadCitations();
 })();
