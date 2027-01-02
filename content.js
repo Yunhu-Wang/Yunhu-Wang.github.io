@@ -19,7 +19,7 @@ const SITE = {
     role: "Professor · Supervisor of Master's and Doctoral Students",
     department: "College of Science, Shanghai Maritime University",
     location: "Shanghai, China",
-    email: "yhwang_smu@shmtu.edu.cn",
+    email: "yhwang_smu@163.com",
     // 首页大标题下方的一句话简介
     tagline: "I work in soliton theory and integrable systems, studying exact solutions, integrability structures, and nonlinear wave dynamics.",
     lastUpdated: "December 2026"
